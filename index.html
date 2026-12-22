@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GLysis2: HPGe gamma spectrum analysis for Windows</title>
+<meta name="description" content="Windows program that fits the peaks of HPGe gamma spectra, identifies the nuclides and reports activities with uncertainty, decision threshold and detection limit according to ISO 11929:2010.">
+<link rel="icon" href="img/glysis2.ico">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <nav class="nav wrap" aria-label="Main">
+    <a class="name" href="index.html">GLysis2</a>
+    <a class="optional" href="#analysis">Analysis</a>
+    <a href="#documents">Documents</a>
+    <a href="#download">Download</a>
+  </nav>
+</header>
+
+<main>
+<div class="intro wrap">
+  <h1>From an HPGe gamma spectrum to activities and detection limits</h1>
+  <div>
+    <p>GLysis2 is a Windows program for gamma spectrometry laboratories. It fits the peaks, identifies the nuclides
+      and reports each activity with its uncertainty, decision threshold and detection limit according to
+      ISO&nbsp;11929:2010.</p>
+    <div class="actions">
+      <a class="button main" href="#download">Download for Windows</a>
+      <a class="button" href="files/GLysis2_Quick_Start.pdf">Quick Start (PDF)</a>
+    </div>
+  </div>
+</div>
+
+<div class="spectrum">
+  <div class="wrap">
+    <div class="lines" id="lines" role="group" aria-label="Show a gamma line, energies in keV"></div>
+    <div class="readout" id="readout" aria-live="polite"><span>Choose a nuclide to see its peak, the fit and the result, or drag across the spectrum to zoom in</span></div>
+  </div>
+  <canvas id="plot" tabindex="0" role="img" aria-label="Gamma spectrum of a soil sample from 0 to 2683 keV, with the background spectrum. Arrow keys move, plus and minus zoom, Escape shows the whole spectrum.">
+  </canvas>
+  <p class="caption wrap">Soil sample, 475 g, measured for 306 hours on a coaxial HPGe detector (blue), and the
+    background scaled to the same live time (amber). Peaks, fits and activities calculated by GLysis2. Spectra and
+    efficiencies from the NKS GammaAI 2025 seminar.</p>
+</div>
+
+<section class="wrap" id="analysis">
+  <h2>The same sample in the program</h2>
+  <p class="lead">Ten tabs follow the order of the work. With the efficiency loaded, one button leads from the checked
+    peaks to the results.</p>
+  <ol class="steps">
+    <li>
+      <div>
+        <h3>Load the spectra and your efficiency</h3>
+        <p>An efficiency table, an Excel sheet or a Genie 2000 <code>.CAL</code> file. GLysis2 says in one sentence how
+          it read the values and marks what it had to assume. Click a part of the sentence to change it.</p>
+      </div>
+      <a class="shot dialog" href="img/import.png"><img src="img/import.png" width="796" height="728" loading="lazy" alt="Import window: 80 efficiency points, how they were read, and the values as they will be used"></a>
+    </li>
+    <li>
+      <div>
+        <h3>Check the peaks</h3>
+        <p>Every peak is listed with its width, net area and fit quality. Double-click one to see its fit and residuals.
+          Add, delete or refit a peak by hand where you disagree.</p>
+      </div>
+      <a class="shot" href="img/peaks.png"><img src="img/peaks_crop.png" width="924" height="708" loading="lazy" alt="Peak Review tab: the upper part of the soil spectrum with its peaks marked, and the peak table with width, net area and fit quality"></a>
+    </li>
+    <li>
+      <div>
+        <h3>Read the results</h3>
+        <p>One row per nuclide, grouped by decay series. A row turns red when the gamma lines of a nuclide disagree by
+          more than their uncertainties allow; its uncertainty is then enlarged, and a double-click shows the lines.</p>
+      </div>
+      <a class="shot" href="img/summary.png"><img src="img/summary_crop.png" width="948" height="590" loading="lazy" alt="Summary tab: activity, uncertainty, decision threshold and detection limit of each nuclide, grouped by decay series"></a>
+    </li>
+    <li>
+      <div>
+        <h3>See what the uncertainty is made of</h3>
+        <p>The budget of each nuclide lists counting, efficiency, emission probability, half-life and weighing, with
+          the coverage interval of ISO&nbsp;11929.</p>
+      </div>
+      <a class="shot" href="img/uncertainty.png"><img src="img/uncertainty_crop.png" width="924" height="844" loading="lazy" alt="Detailed Uncertainty tab: result, decision threshold, detection limit, coverage interval and budget of Th-234"></a>
+    </li>
+  </ol>
+</section>
+
+<section class="wrap" id="details">
+  <h2>What it reads, calculates and records</h2>
+  <dl class="facts">
+    <div><dt>Spectra</dt><dd>Genie 2000 <code>.CNF</code> and ORTEC <code>.CHN</code>, <code>.SPE</code>,
+      <code>.SPC</code>, read without Canberra or ORTEC software. The spectrum with the peaks of GLysis2 can be written
+      back as <code>.CNF</code> or <code>.SPE</code>.</dd></div>
+    <div><dt>Efficiency</dt><dd>Your own calibration, as points or as a fitted curve. Four curve types are compared by
+      leaving out each point in turn and predicting it from the others.</dd></div>
+    <div><dt>Coincidence summing</dt><dd>Correction factors from your table or from a Genie library modified by EFFTRAN
+      or EffSuite. Nuclides that need a correction and have none are named.</dd></div>
+    <div><dt>Uncertainty</dt><dd>Propagated according to the GUM, with the correlation of the efficiency between lines.
+      Decision threshold, detection limit and coverage interval according to ISO&nbsp;11929:2010.</dd></div>
+    <div><dt>Nuclear data</dt><dd>The evaluated decay data of LNHB / DDEP, downloaded from www.lnhb.fr at the first start, and
+      IAEA / ENSDF data for the nuclides the DDEP has not evaluated. You can add
+      nuclides and import ENSDF data.</dd></div>
+    <div><dt>Records</dt><dd>An audit trail chained by SHA-256 hashes, and one <code>.gl2</code> file with the whole
+      analysis and its spectra, which opens on another computer.</dd></div>
+    <div><dt>What you bring</dt><dd>An energy-calibrated spectrum and an efficiency for your detector and sample
+      geometry. GLysis2 does not calculate activities from a generic efficiency.</dd></div>
+  </dl>
+</section>
+
+<section class="wrap" id="documents">
+  <h2>Documents</h2>
+  <ul class="documents">
+    <!--documents--><li><a href="files/GLysis2_Quick_Start.pdf"><strong>Quick Start</strong><span>Your first analysis, from the installation to the exported results</span><span>PDF, 4 pages</span></a></li>
+    <li><a href="tutorial.html"><strong>Tutorial</strong><span>The soil sample of this page, tab by tab, with screenshots and results</span><span>Web page</span></a></li>
+    <li><a href="files/GLysis2_SoilA_example.zip"><strong>Example files</strong><span>The spectra and the efficiency table of the tutorial, to repeat it yourself</span><span>ZIP, 56 kB</span></a></li>
+    <li><a href="files/GLysis2_Manual.pdf"><strong>Technical Manual</strong><span>Every tab, the methods with their formulas, and the uncertainty budget</span><span>PDF, 145 pages</span></a></li><!--/documents-->
+  </ul>
+</section>
+
+<section class="wrap" id="download">
+  <h2>Download</h2>
+  <div class="download">
+    <div>
+      <ul>
+        <li>64-bit Windows</li>
+        <li>No administrator rights needed</li>
+        <li>Internet access at the first start, to download the DDEP decay data</li>
+        <li>Installer in English, French or German; the program is in English</li>
+        <li>Windows may warn that it does not know the installer. Compare its SHA-256 with the one shown here before you
+          run it</li>
+      </ul>
+      <p class="lead">Full use is free, with a licence tied to your computer. Open <strong>Help &gt; Licence</strong> in
+        the program, copy the licence request and send it by e-mail to
+        <!--contact--><a class="contact-link" href="#download" data-c="89,95,90,90,69,88,94,4,77,70,83,89,67,89,24,106,77,71,75,67,70,4,73,69,71">the author</a> (<button type="button" class="copy-email" data-c="89,95,90,90,69,88,94,4,77,70,83,89,67,89,24,106,77,71,75,67,70,4,73,69,71">copy address</button>)<!--/contact-->; the licence is issued free of charge.
+        Without a licence the program runs in a limited mode: 10 analyses a day, and results can be viewed on screen
+        only (nothing saved, exported, copied or captured).</p>
+      <p class="lead">GLysis2 is a tool for trained personnel and comes without warranty. Validate it for your own use
+        before you rely on its results. It is not certified or accredited.</p>
+    </div>
+    <div class="release">
+      <!--release--><h3>GLysis2 2026.12.22.3</h3>
+      <dl><dt>File</dt><dd>GLysis2_General_2026.12.22.3_Setup.exe</dd><dt>Size</dt><dd>89 MB</dd><dt>SHA-256</dt><dd>43fd9e59ccd6be36f988e9424d24e1466c5514127dd3a4a0c8b7ba4d3bea75ac</dd></dl>
+      <a class="button main" href="https://github.com/luttegu/GLysis2-Release/releases/download/v2026.12.22.3/GLysis2_General_2026.12.22.3_Setup.exe">Download the installer</a><!--/release-->
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  <p>Copyright © 2026 G. Lutter</p>
+  <p>Genie 2000, GammaVision and Maestro are products and trademarks of their owners, who are not connected with GLysis2.</p>
+</footer>
+
+<script src="spectrum.js"></script>
+<script src="plot.js"></script>
+</body>
+</html>

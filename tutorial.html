@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GLysis2 tutorial: a river sediment</title>
+<link rel="icon" href="img/glysis2.ico">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><nav class="nav wrap" aria-label="Main"><a class="name" href="index.html">GLysis2</a>
+<a class="optional" href="index.html#analysis">Analysis</a><a href="index.html#documents">Documents</a>
+<a href="index.html#download">Download</a></nav></header>
+<main class="article">
+<h1 id="glysis2-tutorial-a-sediment-sample-in-general-mode">GLysis2 tutorial: a sediment sample in General mode</h1>
+<p>This tutorial analyses one real sample, called SoilA here, from start to end with the general program (no laboratory plugin): a river sediment measured for 12.8 days on a coaxial HPGe detector. The spectra and the efficiencies come from the NKS GammaAI 2025 seminar. Every number and every picture below comes from GLysis2 itself, run on these files with the preferences delivered with the program (<code>config/default_settings.json</code>). If you repeat the steps with the same preferences you should get the same results.</p>
+<p>The efficiency is given two ways, and both are shown:</p>
+<ul>
+<li><strong>Route A (main walkthrough):</strong> an efficiency table in Excel or CSV with one row per gamma line: nuclide, energy, efficiency, its uncertainty and the true coincidence summing (TCS) factor <var>k<sub>TCS</sub></var>.</li>
+<li><strong>Route B (section 13):</strong> the Genie 2000 <code>.CAL</code> calibration points and the TCS factors taken from a Genie nuclide library modified by EffSuite.</li>
+</ul>
+<h2 id="contents">Contents</h2>
+<ol>
+<li>
+<p><a href="#1-the-files">The files</a></p>
+</li>
+<li>
+<p><a href="#2-before-you-start">Before you start</a></p>
+</li>
+<li>
+<p><a href="#3-tab-1-the-sample">Tab 1: the sample</a></p>
+</li>
+<li>
+<p><a href="#4-tab-2-spectra-and-efficiency">Tab 2: spectra and efficiency</a></p>
+</li>
+<li>
+<p><a href="#5-tab-3-peak-search-and-peak-fit">Tab 3: peak search and peak fit</a></p>
+</li>
+<li>
+<p><a href="#6-tab-4-pre-identification">Tab 4: pre-identification</a></p>
+</li>
+<li>
+<p><a href="#7-tab-5-efficiency-tcs-factors-points-or-fit">Tab 5: efficiency, TCS factors, points or fit</a></p>
+</li>
+<li>
+<p><a href="#8-tab-6-the-results">Tab 6: the results</a></p>
+</li>
+<li>
+<p><a href="#9-tab-7-checking-the-lines">Tab 7: checking the lines</a></p>
+</li>
+<li>
+<p><a href="#10-tab-8-the-uncertainty-budget">Tab 8: the uncertainty budget</a></p>
+</li>
+<li>
+<p><a href="#11-tabs-9-and-10-report-export-audit-trail">Tabs 9 and 10: report, export, audit trail</a></p>
+</li>
+<li>
+<p><a href="#12-use-points-only-or-use-fit-function">Use Points Only or Use Fit Function</a></p>
+</li>
+<li>
+<p><a href="#13-route-b-genie-cal-and-a-modified-genie-library">Route B: Genie .CAL and a modified Genie library</a></p>
+</li>
+<li>
+<p><a href="#14-checklist">Checklist</a></p>
+</li>
+</ol>
+<h2 id="1-the-files">1. The files</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SoilA_sample.CNF</code></td>
+<td>Sample spectrum (Genie 2000), 8192 channels, started 12/03/2025 11:56, live time 1 102 212.2 s (306.17 h), dead time 0.03 %</td>
+</tr>
+<tr>
+<td><code>SoilA_background.CNF</code></td>
+<td>Background spectrum of the same detector, started 23/12/2024 09:12:36, live time 855 521.7 s (237.64 h)</td>
+</tr>
+<tr>
+<td><code>SoilA_efficiency_per_line.xlsx</code> (same content: <code>.csv</code>; a copy of both is in <code>docs/tutorial_general/</code>)</td>
+<td>Route A: 80 gamma lines of the nuclides of this sample, 46.54 to 2614.51 keV, columns <code>Nuclide, Energy_keV, Efficiency, u_Efficiency, k_TCS</code></td>
+</tr>
+<tr>
+<td><code>SoilA_sample.CAL</code></td>
+<td>Route B: 12 efficiency calibration points of this geometry (Genie 2000)</td>
+</tr>
+<tr>
+<td><code>SoilA_sample.NLB</code></td>
+<td>Route B: Genie nuclide library modified by EffSuite for this sample (TCS)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Download:</strong> <a href="files/GLysis2_SoilA_example.zip">GLysis2_SoilA_example.zip</a> holds the two spectra and the efficiency table of route A; the <code>.CAL</code> and <code>.NLB</code> files of route B are not in it. The sample title, the detector name and the file names were replaced and other data of the laboratory removed; counts and calibrations are as measured. The efficiency table of route A was made from the laboratory's calibration of this sample: efficiencies of the fitted DUAL curve at each line energy with their standard uncertainty (k = 1), and the TCS factors EffSuite computed for this geometry. Lines below 46.5 keV (outside the calibrated range) were left out.</p>
+<p>Sample data, as written on the sample sheet: sample ID SoilA, mass 475.36 g, standard uncertainty 0.01 g, reference date 01/01/2022 00:00.</p>
+<h2 id="2-before-you-start">2. Before you start</h2>
+<p><strong>Plugins &gt; Laboratory Plugins...</strong> must show no plugin ticked. Without a plugin the window has ten tabs: <strong>1. Sample</strong>, <strong>2. Measurement</strong>, <strong>3. Peak Review</strong>, <strong>4. Pre-Identification</strong>, <strong>5. Efficiency</strong>, <strong>6. Summary</strong>, <strong>7. Nuclide Analysis</strong>, <strong>8. Detailed Uncertainty</strong>, <strong>9. Laboratory Report</strong>, <strong>10. Audit Trail</strong>. Work from left to right; tabs 1 to 5 each end with a button that leads to the next step.</p>
+<p><strong>Standard Mode</strong> (top right) is enough for this tutorial. Expert Mode only shows more controls; the calculations are the same.</p>
+<h2 id="3-tab-1-the-sample">3. Tab 1: the sample</h2>
+<p><img alt="Tab 1 filled in" loading="lazy" src="img/tutorial/01_sample.png" /></p>
+<p>Load the sample spectrum first (tab 2, next section): it fills <strong>Sample ID</strong> with the title stored in the spectrum file and <strong>Sample Mass (g)</strong> with <code>475.3600</code>, the sample quantity stored in the file (0.47536 kg). Then come back to tab 1 and complete:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Sample ID</strong></td>
+<td><code>SoilA</code></td>
+<td>replace the title of the file by the ID of your sample sheet</td>
+</tr>
+<tr>
+<td><strong>Operator</strong></td>
+<td>your name</td>
+<td>written in the audit trail and the report</td>
+</tr>
+<tr>
+<td><strong>Output Unit</strong></td>
+<td><code>Bq/kg</code></td>
+<td>needs a mass</td>
+</tr>
+<tr>
+<td><strong>Sample Mass (g)</strong></td>
+<td><code>475.36</code></td>
+<td>check the value read from the file</td>
+</tr>
+<tr>
+<td><strong>±</strong> after the mass</td>
+<td><code>0.01</code></td>
+<td>left blank, the mass would add no uncertainty: GLysis2 never invents one</td>
+</tr>
+<tr>
+<td><strong>Reference Date</strong></td>
+<td><code>01/01/2022 00:00</code></td>
+<td>blank would mean "start of the measurement", without decay correction</td>
+</tr>
+<tr>
+<td><strong>Sample Type</strong></td>
+<td><code>Soil / sediment</code></td>
+<td>sets the expected nuclides and the default equilibrium chains</td>
+</tr>
+</tbody>
+</table></div>
+<p>The line under the fields then reads <code>Sample Mass: 475.360 ± 0.010 g (u_rel = 0.00%) | Unit: Bq/kg | Decay Δt: 27995.9 h | Status: Ready</code>. 27 995.9 h (1166.5 d) is the time from the reference date to the start of the measurement; every activity is decay-corrected over it.</p>
+<p><strong>Save Sample Information...</strong> keeps these fields in a small file, proposed as <code>SoilA.gl2smp</code>. <strong>Load Sample Information...</strong> fills the tab from it again, for example for a second measurement of the same sample: load the new spectrum first, then the file. The operator is not in the file. This tutorial does not need it.</p>
+<p><strong>Sealing Date</strong> is left empty here. GLysis2 will remind you of it in the Ra-226 result (section 9).</p>
+<h2 id="4-tab-2-spectra-and-efficiency">4. Tab 2: spectra and efficiency</h2>
+<p><img alt="Tab 2 after loading the sample" loading="lazy" src="img/tutorial/02_measurement.png" /></p>
+<ol>
+<li>
+<p><strong>Browse Sample .CNF...</strong> and choose <code>SoilA_sample.CNF</code>. The line below shows the detector, the start, the live and real time, the 156 peaks Genie stored in the file, the energy calibration and the start of the file's SHA-256.</p>
+</li>
+<li>
+<p>A blue line appears: "<strong>This spectrum file holds an efficiency calibration</strong> (12 points, 46.54 to 1836.1 keV, Genie curve DUAL). Use it for this analysis? It must be the calibration of this detector and this sample geometry." Nothing is used before you answer. Here press <strong>Ignore</strong>: the efficiency comes from your table (step 4).</p>
+</li>
+<li>
+<p><strong>Browse Background .CNF...</strong> and choose <code>SoilA_background.CNF</code>. Its peaks are subtracted from the sample peaks, scaled by the ratio of the live times.</p>
+</li>
+<li>
+<p><strong>Import Efficiencies...</strong> and open <code>SoilA_efficiency_per_line.xlsx</code> (the <code>.csv</code> with the same columns gives the same result).</p>
+</li>
+</ol>
+<h3 id="the-import-window">The import window</h3>
+<p><img alt="The import window" loading="lazy" src="img/tutorial/04_import_answered.png" /></p>
+<p>GLysis2 finds the columns by their names and writes in one sentence how it read the file, under <strong>2. How GLysis2 Read It</strong>:</p>
+<blockquote>
+<p>80 points from 46.54 to 2614.51 keV, read as: full-energy-peak efficiency per emitted gamma (assumed); values written as fractions (661.66 keV: 1.47 %) (assumed); standard uncertainties (k = 1) absolute, about 2.1 % of the values; TCS factors from the file, multiplying the activity; used as a curve through the points; uncertainties common to all points (one standard source: the safe choice).</p>
+</blockquote>
+<p>Read the sentence part by part. "(assumed)" means the file does not say it and the usual meaning was taken; click the part to change it.</p>
+<p>The direction of the TCS factors was found from their values. The table has no line that can only lose counts by summing (Co-60, Cs-134, Y-88, Eu-152, Ba-133), so GLysis2 takes the median of the 67 factors more than 0.5 % from 1: 1.1271 (59 above 1, 8 below). Most lines of a sample lose counts by summing, so factors mostly above 1 are <var>k<sub>TCS</sub></var> that <strong>multiply the activity</strong> (GLysis2's convention, <var>k<sub>TCS</sub></var> = efficiency without summing / efficiency with summing); mostly below 1 they would be COI (Genie, GESPECOR, EFFTRAN) that divide the activity. Check it on a strong cascade line: Bi-214 609.31 keV has 1.1271, above 1, as expected. When as many corrected factors are above 1 as below, the part is red and you must choose.</p>
+<p>The formula is shown: A = N / (t_L x eps x P_gamma x decay corrections x quantity) x k_TCS, with k_TCS from your TCS factors, 1 for a line without factor. The right half shows every row as GLysis2 will use it; compare a few rows with your file.</p>
+<p>The <strong>3. Check</strong> list holds four warnings, none of them an error:</p>
+<ul>
+<li>"Rows 37 and 4: points only 0.49 keV apart." and two more pairs (0.59 and 0.30 keV). Here these are lines of different nuclides that lie close together (rows 37 and 4: U-235 185.72 and Ra-226 186.21 keV) with nearly the same efficiency. Check that such a pair is not one line written twice.</li>
+<li>"Points of cascade emitters (Ac-228, Bi-214, Pb-214, Tl-208) are fitted with a curve. A curve needs efficiencies WITHOUT coincidence summing ...". Correct here: the efficiencies of the table are without summing, the summing is in the <var>k<sub>TCS</sub></var> column. If your values included the summing, you would choose "already included" (each value is then used for its own line only).</li>
+</ul>
+<p>This table gives no uncertainty for <var>k<sub>TCS</sub></var> (the preview shows 0). GLysis2 then uses 20 % of the correction, <var>u(k<sub>TCS</sub>) = 0.2 × |k<sub>TCS</sub> − 1|</var>, and tab 5 says so ("not given (20 % of |k - 1| used)"). For Bi-214 609.31 keV that is 0.0254. Give a column <code>u_k_TCS</code> if you know better values.</p>
+<p>Press <strong>Use These Efficiencies</strong>.</p>
+<h3 id="the-curve-check">The curve check</h3>
+<p>The window <strong>Efficiency Curve: Type and Check</strong> opens next. It compares the curve types on your points by leaving each point out in turn and predicting it from the others (prediction error):</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Curve</th>
+<th>Verdict</th>
+<th>Prediction error (%)</th>
+<th>Largest residual (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DUAL</td>
+<td>Best</td>
+<td>0.07</td>
+<td>0.28</td>
+</tr>
+<tr>
+<td>EMPIRICAL</td>
+<td>Worse</td>
+<td>0.30</td>
+<td>2.38</td>
+</tr>
+<tr>
+<td>Spline</td>
+<td>Worse</td>
+<td>2.30</td>
+<td>12.29</td>
+</tr>
+<tr>
+<td>LINEAR</td>
+<td>Worse</td>
+<td>3.93</td>
+<td>25.74</td>
+</tr>
+</tbody>
+</table></div>
+<p>DUAL is proposed and is the right choice here: the table values were themselves computed from a DUAL curve, so DUAL reproduces them to 0.07 %. Press <strong>Use This Curve</strong>.</p>
+<p>The row of <strong>Import Efficiencies...</strong> on tab 2 now shows the switch <strong>Use Points Only / Use Fit Function</strong> (fit selected, section 12) and reads "Loaded: Efficiency table (SoilA_efficiency_per_line.xlsx | 80 points, per gamma, TCS factors given, fitted curve, uncertainties fully common, curve DUAL | sys=generic)". Loading the efficiency here, before the pre-identification, makes the screening of step 4 use your efficiency instead of a generic curve.</p>
+<p><strong>4. Peak Search Thresholds &amp; Options</strong> keep the delivered preferences (sensitivity 3.00 σ, 10 to 3000 keV). Press <strong>Proceed to Peak Search &amp; Peak Review</strong>.</p>
+<h2 id="5-tab-3-peak-search-and-peak-fit">5. Tab 3: peak search and peak fit</h2>
+<p><img alt="Peak search result" loading="lazy" src="img/tutorial/05_peak_fit.png" /></p>
+<p>GLysis2 finds <strong>151 peaks</strong> in the sample and <strong>31</strong> in the background (Genie had stored 156 in the file). The background spectrum (orange) is drawn scaled by the live-time ratio (x 1.29). The status bar reports the energy calibration check, with the details in the Laboratory Report: "Energy drift measured on 20 strong isolated line(s) (81-2615 keV): peaks lie +0.02 keV from the library at 81 keV and +0.10 keV at 2615 keV". A drift of a tenth of a keV is normal; several tenths would mean the energy calibration of the file should be checked.</p>
+<p>The table on the right lists each peak: energy, FWHM, the ratio of its width to the expected width, net area and its uncertainty, continuum, <var>χ²<sub>ν</sub></var> of its region and the number of peaks fitted together (<strong>Mult.</strong>). Peaks 13 to 17 (72.77 to 81.02 keV) are the lead and bismuth X-rays, fitted as one region of 12 peaks with <var>χ²<sub>ν</sub></var> = 8.30. An X-ray region is never fitted perfectly; a nuclide matched only there stays "possible" on tab 4 (Th-228, Th-231, U-239 and Am-243 in this sample).</p>
+<p>What to do on this tab with a real sample: double-click a peak you doubt (the plot zooms on it, the residuals show under it), <strong>Add Peak</strong> for a peak the search missed, <strong>Delete Peak</strong> for a false one, <strong>Refit Selected ROI</strong>. For this tutorial nothing is changed. Press <strong>Confirm Peaks &amp; Run Full Analysis</strong>.</p>
+<p>The efficiency is already loaded (tab 2), so in Standard Mode GLysis2 runs the pre-identification and the full analysis at once and opens the Summary (section 8). Without an efficiency the button reads <strong>Confirm Peaks &amp; Run Pre-Identification</strong> and opens tab 4; Expert Mode always goes through tabs 4 and 5. A blue note above the results says that tabs 4 and 5 were passed, lists the nuclides the screening found possible but did not tick, and links to both tabs. Sections 6 and 7 show what these tabs hold: open them from the note before you trust the results.</p>
+<h2 id="6-tab-4-pre-identification">6. Tab 4: pre-identification</h2>
+<p><img alt="Pre-identification" loading="lazy" src="img/tutorial/06_pre_identification.png" /></p>
+<p>The green line confirms that the candidates were screened with your efficiency. 29 candidates are listed, grouped by decay series:</p>
+<ul>
+<li><strong>16 confirmed and ticked:</strong> Th-234, Ra-226, Pb-214, Bi-214, Pb-210 (U-238 series); U-235, Th-227, Ra-223 (U-235 series); Ac-228, Ra-224, Pb-212, Bi-212, Tl-208 (Th-232 series); Cs-137; K-40; Ba-133.</li>
+<li><strong>13 possible, not ticked</strong>. Each was confirmed by its lines and then turned down by a rule, which its reason names, for example Th-228 "only matched in the lead and heavy-element X-ray region ... check that it is not an X-ray peak", Rn-219 "half-life 3.98 s is short for a sample", Be-7 "found from one peak only, 0.54 FWHM from the line", Au-196 "189 half-lives (6.17 d) have passed since the reference date", La-140 "its peak(s) are fully explained by Pb-214".</li>
+</ul>
+<p>Read the <strong>Reason</strong> column of every ticked nuclide that you did not expect. Here that is <strong>Ba-133</strong>: "main line 81.0 keV present, 4 other line(s) in the expected ratios; ... its peak(s) at 79.6 keV (Bi-214); 81.0 keV (Ra-223, Ra-224, Ra-226) are K X-rays of other nuclides, but 302.9, 356.0 keV detected". The two low-energy lines say nothing here, because their peaks are X-rays of nuclides that are in every soil. The gamma lines decide: 302.9 and 356.0 keV have peaks of their own, so Ba-133 stays confirmed and ticked. Section 9 shows how to judge it.</p>
+<p>A change of the ticks recalculates the results. <strong>Confirm Nuclide List &amp; Proceed to Efficiency</strong> opens tab 5.</p>
+<h2 id="7-tab-5-efficiency-tcs-factors-points-or-fit">7. Tab 5: efficiency, TCS factors, points or fit</h2>
+<p><img alt="Tab 5" loading="lazy" src="img/tutorial/07_efficiency.png" /></p>
+<ul>
+<li><strong>In use</strong> repeats what was imported and the activity formula.</li>
+<li><strong>Use Points Only / Use Fit Function</strong> (also on tab 2): <strong>Use Fit Function</strong> is selected, the DUAL curve gives an efficiency at every energy. Section 12 shows what changes with <strong>Use Points Only</strong>.</li>
+<li><strong>True Coincidence Summing (TCS) Correction</strong>: "80 TCS factors in use from the efficiency table: the activity of these lines is multiplied by k_TCS (below). Any other line: k_TCS = 1." The table under it shows each factor and its uncertainty ("not given (20 % of |k - 1| used)").</li>
+<li><strong>Efficiency Systematic Uncertainties (Energy Bands)</strong>: preset <code>generic</code>. These bands are added to the uncertainty of every efficiency, as a component common to all lines. At 661.66 keV the efficiency 0.014744 gets 5.3 % in total: 5.0 % from the band and 1.8 % from the curve covariance.</li>
+<li><strong>Efficiencies Used by the Analysis</strong> (right) lists, per line, the efficiency, its total uncertainty and <var>k<sub>TCS</sub></var>; the plot shows the curve, its ±1 σ band and the points.</li>
+</ul>
+<p><strong>Run Full Analysis</strong> computes the results again after a change on this tab and opens the Summary. The progress card shows where it is.</p>
+<h2 id="8-tab-6-the-results">8. Tab 6: the results</h2>
+<p><img alt="Summary" loading="lazy" src="img/tutorial/08_summary.png" /></p>
+<p>The header reads "18 detected, 0 not detected (detection limit only)". Results at the reference date 01/01/2022, Bq/kg, standard uncertainty (k = 1), decision threshold <var>y*</var> and detection limit <var>y<sup>#</sup></var> per ISO 11929:2010 (<var>α = β = 5</var> %), as exported after the check of section 9:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Nuclide</th>
+<th>Activity</th>
+<th>u (k = 1)</th>
+<th>u rel (%)</th>
+<th><var>y*</var></th>
+<th><var>y<sup>#</sup></var></th>
+<th>Comment of the export</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Th-234</td>
+<td>16.8</td>
+<td>2.0</td>
+<td>12.2</td>
+<td>0.737</td>
+<td>1.52</td>
+<td>stands for U-238 (equilibrium assumed)</td>
+</tr>
+<tr>
+<td>Ra-226</td>
+<td>23.0</td>
+<td>1.4</td>
+<td>5.9</td>
+<td>0.067</td>
+<td>0.136</td>
+<td>from Bi-214+Pb-214 (equilibrium assumed); no sealing date: radon-tight container assumed</td>
+</tr>
+<tr>
+<td>Pb-214</td>
+<td>23.3</td>
+<td>1.3</td>
+<td>5.7</td>
+<td>0.078</td>
+<td>0.158</td>
+<td>progeny of Ra-226</td>
+</tr>
+<tr>
+<td>Bi-214</td>
+<td>22.8</td>
+<td>1.5</td>
+<td>6.4</td>
+<td>0.110</td>
+<td>0.223</td>
+<td>progeny of Ra-226</td>
+</tr>
+<tr>
+<td>Pb-210</td>
+<td>34.3</td>
+<td>5.4</td>
+<td>15.6</td>
+<td>1.11</td>
+<td>2.38</td>
+<td></td>
+</tr>
+<tr>
+<td>U-235</td>
+<td>0.795</td>
+<td>0.068</td>
+<td>8.6</td>
+<td>0.067</td>
+<td>0.135</td>
+<td></td>
+</tr>
+<tr>
+<td>Th-227</td>
+<td>1.05</td>
+<td>0.16</td>
+<td>15.5</td>
+<td>0.174</td>
+<td>0.361</td>
+<td>stands for Pa-231 (equilibrium assumed); corr. BR 98.62 %</td>
+</tr>
+<tr>
+<td>Ra-223</td>
+<td>1.06</td>
+<td>0.11</td>
+<td>10.1</td>
+<td>0.141</td>
+<td>0.285</td>
+<td>stands for Pa-231 (equilibrium assumed)</td>
+</tr>
+<tr>
+<td>Th-232</td>
+<td>21.6</td>
+<td>1.3</td>
+<td>6.0</td>
+<td>0.058</td>
+<td>0.118</td>
+<td>from Ac-228+Bi-212+Pb-212+Tl-208 (equilibrium assumed)</td>
+</tr>
+<tr>
+<td>Ra-228</td>
+<td>21.2</td>
+<td>1.4</td>
+<td>6.5</td>
+<td>0.132</td>
+<td>0.267</td>
+<td>with progeny lines (equilibrium assumed)</td>
+</tr>
+<tr>
+<td>Ac-228</td>
+<td>21.2</td>
+<td>1.4</td>
+<td>6.5</td>
+<td>0.132</td>
+<td>0.267</td>
+<td>progeny of Th-232</td>
+</tr>
+<tr>
+<td>Ra-224</td>
+<td>21.4</td>
+<td>1.4</td>
+<td>6.7</td>
+<td>0.993</td>
+<td>2.02</td>
+<td>progeny of Th-232</td>
+</tr>
+<tr>
+<td>Pb-212</td>
+<td>21.8</td>
+<td>1.3</td>
+<td>6.0</td>
+<td>0.060</td>
+<td>0.122</td>
+<td>progeny of Th-232</td>
+</tr>
+<tr>
+<td>Bi-212</td>
+<td>20.8</td>
+<td>1.5</td>
+<td>7.4</td>
+<td>0.728</td>
+<td>1.47</td>
+<td>progeny of Th-232</td>
+</tr>
+<tr>
+<td>Tl-208</td>
+<td>21.6</td>
+<td>1.6</td>
+<td>7.3</td>
+<td>0.139</td>
+<td>0.282</td>
+<td>progeny of Th-232; corr. BR 35.93 %</td>
+</tr>
+<tr>
+<td>Cs-137</td>
+<td>1.007</td>
+<td>0.061</td>
+<td>6.1</td>
+<td>0.048</td>
+<td>0.097</td>
+<td></td>
+</tr>
+<tr>
+<td>K-40</td>
+<td>452</td>
+<td>25</td>
+<td>5.4</td>
+<td>0.692</td>
+<td>1.40</td>
+<td></td>
+</tr>
+<tr>
+<td>Ba-133</td>
+<td>0.268</td>
+<td>0.081</td>
+<td>30.4</td>
+<td>0.070</td>
+<td>0.141</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>(Comments shortened: "lines discrepant: uncertainty enlarged" also stands on every nuclide with several lines except U-235, Th-227 and Ra-223, which have "line scatter: uncertainty enlarged".)</p>
+<p>How to read the table:</p>
+<ul>
+<li><strong>Decay series together.</strong> The rows are grouped by series. Th-232 and Ra-228 were not ticked on tab 4: GLysis2 added them because they share peaks with the nuclides you ticked (Th-232 63.8 keV lies beside Th-234 63.3 keV, for example), and kept them because they were found. Th-232 itself is reported from its progeny through the equilibrium chain ("from Ac-228+Bi-212+Pb-212+Tl-208"). The Th-232 series is consistent: Ac-228 21.2, Ra-224 21.4, Pb-212 21.8, Bi-212 20.8 Bq/kg.</li>
+<li><strong>Tl-208 is 21.6 Bq/kg, the activity of its series.</strong> Tl-208 is formed in 35.93 % of the decays of Bi-212, so the activity of Tl-208 itself is about 0.3593 x 21.6 = 7.8 Bq/kg. For a sample of type <strong>Soil / sediment</strong> the general program divides it by the branching and reports the Th-232 series activity, as Genie does: the comment says "corr. BR 35.93 %" and the Decay chain column "BR 35.93 % corr.". Th-227 is corrected in the same way (98.62 %). <strong>Preferences &gt; 3. Nuclide Identification &gt; Branching correction (Tl-208 35.93 %)</strong> decides it: <strong>Soil / sediment only</strong> (default), <strong>Corrected</strong> or <strong>Not corrected</strong> for every sample type.</li>
+<li><strong>Consistency column.</strong> "Discrepant - uncertainty expanded by sqrt(chi2/nu) = ..." means the lines of the nuclide scatter more than their uncertainties allow, and the uncertainty was enlarged by that factor (the Birge ratio; Th-234: 2.50). The activity is still usable, but section 9 shows where to look. "Single line, no comparison" (Pb-210, Ra-224, Cs-137, K-40): one line only, nothing to compare with.</li>
+<li>Double-click a row to open its lines on tab 7.</li>
+</ul>
+<h2 id="9-tab-7-checking-the-lines">9. Tab 7: checking the lines</h2>
+<p><img alt="Nuclide Analysis" loading="lazy" src="img/tutorial/09_nuclide_analysis.png" /></p>
+<p>Each nuclide has a table with one row per gamma line: energy, <var>P<sub>γ</sub></var>, the activity from that line, its uncertainty, the deviation <strong>z</strong> from the mean in standard uncertainties, <var>y*</var>, <var>y<sup>#</sup></var>, status, the <strong>Analyse</strong> box, net counts, continuum, efficiency, <var>k<sub>TCS</sub></var>, decay and equilibrium factors, and the interference notes at the end of the row. Red and orange rows deviate most from the mean of the nuclide. The notes under the nuclide (also in the report) say what to check. Five cases from this sample:</p>
+<p><strong>Ra-226 186.21 keV is not ticked, on purpose.</strong> This peak also contains U-235 185.72 keV. GLysis2 separates the two lines ("Deconvolved U-235 185.72 / Ra-226 186.21 keV") and reports "Ra-226 direct (186 keV, deconvolved from U-235)" beside the mean, but the mean of Ra-226 comes from the Pb-214 and Bi-214 lines (comment "from Bi-214+Pb-214"). The note also says: "No sealing date entered: Ra-226 from Pb-214 / Bi-214 assumes the sample was kept in a radon-tight container for at least 23 days before the measurement". Enter the sealing date on tab 1 when you know it.</p>
+<p><strong>A weak line in a shared peak: Bi-214 786.10 keV.</strong> The peak at 786 keV (2996 net counts) holds three lines: Pb-214 785.96 keV, Bi-214 786.10 keV and Bi-212 785.37 keV. After the shared-peak correction ("1624 +- 24.4 counts of Pb-214, 1407 +- 43.5 counts of Bi-212 subtracted") the Bi-214 line is left with −1.7 ± 7.0 Bq/kg, and the note of Bi-214 reads "Discrepant: without 786.10 keV (-3.5 standard deviations from the others) the remaining 31 lines agree (p = 0.69)". Untick <strong>Analyse</strong> for 786.10 keV in the Bi-214 table. The Ra-226 table uses the same line (Ra-226 is reported from its progeny), so GLysis2 unticks it there too, and the other way round: a line is one measurement, whichever table you click it in. Pb-214 785.96 keV is another line and stays as it is. GLysis2 recalculates at once:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th></th>
+<th>before</th>
+<th>after unticking 786.10 keV</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bi-214</td>
+<td>22.77 ± 1.46 Bq/kg, <var>χ²<sub>ν</sub></var> = 2.16, 32 lines</td>
+<td>22.77 ± 1.46 Bq/kg, <var>χ²<sub>ν</sub></var> = 1.82, 31 lines</td>
+</tr>
+<tr>
+<td>Ra-226</td>
+<td>23.04 ± 1.37 Bq/kg, <var>χ²<sub>ν</sub></var> = 3.38, 43 lines</td>
+<td>23.04 ± 1.37 Bq/kg, <var>χ²<sub>ν</sub></var> = 3.16, 42 lines</td>
+</tr>
+</tbody>
+</table></div>
+<p>The activity does not move: a line with ±7 Bq/kg carries almost no weight in the mean. Untick a line only for a physical reason (here: a share of a peak that the correction cannot determine), never because it is far from the others. Each untick is written in the audit trail (LINE_TOGGLE_ANALYSE), once for each table it reached. Ticking the line again in one table gives it back in the others, except where the program leaves it out by itself.</p>
+<p><strong>Ac-228 583.39 keV</strong> shows the other side of a shared peak: it is a weak Ac-228 line inside the Tl-208 583.19 keV peak (49 520 net counts). The correction subtracts 49 000 ± 1 500 counts of Tl-208 and leaves about 490 counts to Ac-228, 48 ± 149 Bq/kg. The note reads "Agrees with the other lines (+0.2 standard deviations from the mean of the other 38 selected line(s)), but: shared peak, counts of another nuclide subtracted". With ±149 Bq/kg the line has almost no weight in the mean, so there is nothing to untick.</p>
+<p><strong>Th-234 92.59 keV.</strong> Th-234 has three lines; 92.59 keV (an unresolved doublet 92.38 / 92.80 keV in the lead X-ray region) gives 14.1 ± 2.1 Bq/kg against 17.3 ± 1.9 and 21.6 ± 5.0 Bq/kg for the others, z = −1.9. About 590 of its 19 710 net counts are K X-rays of Bi-214 and Bi-212 at 92.62 keV; they are subtracted. The line agrees with the two others within its uncertainty, but the three lines together scatter more than the uncertainties they do not share allow (<var>χ²<sub>ν</sub></var> = 6.23), and the note names the line whose removal helps: "Discrepant: without 92.59 keV (-1.9 standard deviations from the others) the remaining 2 lines agree (p = 0.37)". Look at its peak fit (double-click the row) before deciding. A deviation of this size is no reason to untick the line: the enlarged uncertainty covers it. Section 12 shows the result from 63.30 keV alone.</p>
+<p><strong>Ba-133, a nuclide you did not expect.</strong> 0.268 ± 0.081 Bq/kg, five lines, <var>χ²<sub>ν</sub></var> = 4.89. The peaks at 79.3 and 81.0 keV are K X-rays: the program calculates them from the gamma lines of the other nuclides and subtracts 5206 of 6335 counts at 79.61 keV (Bi-214, Bi-212; Th-227 takes another 535) and 6620 of 6998 counts at 81.00 keV (Ra-223, Ra-226, Ra-224). What is left there agrees with zero and with the result. The 53.16 keV line is mostly Pb-214 (3840 of 6081 counts subtracted) and lies 3.5 standard deviations too high. The gamma lines 302.85 keV (839 counts, 0.36 ± 0.07 Bq/kg) and 356.01 keV (1691 counts, 0.25 ± 0.05 Bq/kg) decide: both are detected and they agree. Double-click these two and look at the peaks and at the background spectrum at the same energies; a part of the 302.85 keV peak can be Pa-231 302.67 keV, which is not analysed here. Ba-133 is not a usual sediment nuclide: if the two peaks do not convince you, untick Ba-133 on tab 4 and do not report it. The program does not decide this for you.</p>
+<p><strong>Equilibrium checks.</strong> The notes compare members of a series, for example "Ra-226 / Th-234 = 1.37 (z = +2.5). Ra-226 is above U-238: U-238 underestimated if it comes from Th-234 63 / 92 keV (self-absorption at low energy depends on the sample density) ...". In a sediment of density different from the calibration source, the low-energy lines (Th-234 63 keV, Pb-210 46.5 keV) depend on self-absorption; the efficiency of your table must be for this matrix.</p>
+<h2 id="10-tab-8-the-uncertainty-budget">10. Tab 8: the uncertainty budget</h2>
+<p><img alt="Detailed Uncertainty" loading="lazy" src="img/tutorial/10_detailed_uncertainty.png" /></p>
+<p>Choose a nuclide in the list. For a nuclide from several lines the page starts with the result, the internal and external uncertainty and the Birge factor (Th-234 in the picture: 1.86 internal, 2.05 Bq/kg external, factor 2.50), then the decision threshold, the detection limit, the detection decision and the ISO 11929 coverage interval of the non-negative measurand.</p>
+<p>For a single line the budget is easiest to follow. Cs-137, 661.66 keV:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gross counts in the region</td>
+<td>15 980</td>
+</tr>
+<tr>
+<td>Continuum under the peak</td>
+<td>9838 ± 126 counts</td>
+</tr>
+<tr>
+<td>Net counts</td>
+<td>6142</td>
+</tr>
+<tr>
+<td>Background peak at 661.66 keV</td>
+<td>0 ± 77 counts (no peak in the background: 0 is subtracted, with its uncertainty)</td>
+</tr>
+<tr>
+<td>Efficiency</td>
+<td>0.014744, u = 5.3 %</td>
+</tr>
+<tr>
+<td><var>P<sub>γ</sub></var></td>
+<td>0.8501 ± 0.0020</td>
+</tr>
+<tr>
+<td>Decay factor, reference date to start</td>
+<td>0.9285</td>
+</tr>
+<tr>
+<td>Activity</td>
+<td>1.007 ± 0.062 Bq/kg</td>
+</tr>
+<tr>
+<td>Decision threshold <var>y*</var> / detection limit <var>y<sup>#</sup></var></td>
+<td>0.048 / 0.097 Bq/kg</td>
+</tr>
+<tr>
+<td>Coverage interval (95 %)</td>
+<td>0.887 to 1.128 Bq/kg</td>
+</tr>
+</tbody>
+</table></div>
+<p>Shares of the variance: efficiency 75.9 %, net peak area 19.7 %, background peak 4.2 %, <var>P<sub>γ</sub></var> 0.15 %, half-life and mass below 0.01 %. For this sample the efficiency limits the result, not the counting.</p>
+<h2 id="11-tabs-9-and-10-report-export-audit-trail">11. Tabs 9 and 10: report, export, audit trail</h2>
+<p>Tab 9 shows the report: the sample (sample ID SoilA, and the title stored in the spectrum file), the dates (decay time 1166.5 d), the measurement with both SHA-256 hashes, the efficiency model, the nuclear data (DDEP; "not evaluated by DDEP: Th-227 (IAEA/ENSDF)"), then the results and the notes of each nuclide. <strong>Report Filter</strong> chooses the nuclides shown. <strong>Coverage factor k</strong> (default 1) is the coverage factor of the expanded uncertainty in the report and in the exported summary; keep 1 unless your laboratory reports another k.</p>
+<p><strong>Export Results...</strong> asks for a folder and writes five files named after the spectrum (the manifest and the audit trail copy can be switched off in Preferences &gt; 2. ISO 11929 and Uncertainty):</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SoilA_sample_summary.csv</code></td>
+<td>SAMPLE, MEASUREMENT and ANALYSIS blocks, then one row per nuclide (the table of section 8)</td>
+</tr>
+<tr>
+<td><code>SoilA_sample.gl2</code></td>
+<td>the complete analysis with the sample and background spectra; <strong>File &gt; Open Analysis Session...</strong> shows it again, also on another PC</td>
+</tr>
+<tr>
+<td><code>SoilA_sample_gl2.CNF</code></td>
+<td>the spectrum with GLysis2's peaks, which opens in Genie 2000</td>
+</tr>
+<tr>
+<td><code>SoilA_sample_manifest.json</code></td>
+<td>SHA-256 of every file and input, the program commit, the settings and nuclear data used</td>
+</tr>
+<tr>
+<td><code>SoilA_sample_audit.jsonl</code></td>
+<td>the audit trail, closed by the event that carries the manifest's hash</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Export HTML Report...</strong> writes the report of tab 9 as a page to print or send. Tab 10 lists every event of the session; for this analysis: SESSION_START, SAMPLE_CNF_LOAD, BACKGROUND_CNF_LOAD, EFFICIENCY_TABLE_IMPORT (with the SHA-256 of the table, the meaning of the values and how each was decided), EFFICIENCY_CURVE_FIT, PEAK_SEARCH, PRE_IDENTIFICATION, LINE_TOGGLE_ANALYSE for each untick, FULL_ANALYSIS_RUN after each recalculation, REPORT_EXPORT and EXPORT_MANIFEST. <strong>Verify Audit Trail</strong> (menu <strong>Analysis</strong>) checks that the chain of hashes is intact.</p>
+<h2 id="12-use-points-only-or-use-fit-function">12. Use Points Only or Use Fit Function</h2>
+<p>The switch on tab 5 (and tab 2) decides how the imported values are used:</p>
+<ul>
+<li><strong>Use Fit Function</strong> (default): a curve through the points gives an efficiency at every energy. Lines that are not in your table still get an efficiency, and <var>k<sub>TCS</sub></var> = 1 if the table has no factor for them (the note says "True coincidence summing NOT corrected for ... ").</li>
+<li><strong>Use Points Only</strong>: each line takes the value listed for it (by nuclide, or by energy for a row without nuclide). A line that is not in the table has no efficiency and is not used.</li>
+</ul>
+<p>Switching rebuilds the efficiency from the same imported rows (nothing is read again, the TCS factors are kept), is written in the audit trail (EFFICIENCY_TABLE_USE) and recalculates the results. Back on the fit, the curve chosen before (DUAL here) is used again and the curve check opens. The fit cannot be chosen for values per decay or with summing included: each of those belongs to its own nuclide.</p>
+<p><img alt="Summary with Use Points Only" loading="lazy" src="img/tutorial/11_summary_points_only.png" /></p>
+<p>The same sample with <strong>Use Points Only</strong> (no line unticked). The header reads "15 detected, 0 not detected (detection limit only), 3 not determinable":</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Nuclide</th>
+<th>Use Fit Function</th>
+<th>Use Points Only</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Th-234</td>
+<td>16.8 ± 2.0 (3 lines, <var>χ²<sub>ν</sub></var> = 6.2)</td>
+<td>18.8 ± 2.0 (63.30 keV only: the table lists no other Th-234 line)</td>
+</tr>
+<tr>
+<td>Ra-226</td>
+<td>23.0 ± 1.4 (43 lines)</td>
+<td>23.1 ± 1.4 (27 lines)</td>
+</tr>
+<tr>
+<td>Pb-214</td>
+<td>23.3 ± 1.3 (11 lines)</td>
+<td>23.3 ± 1.3 (7 lines)</td>
+</tr>
+<tr>
+<td>Bi-214</td>
+<td>22.8 ± 1.5 (32 lines)</td>
+<td>22.8 ± 1.5 (20 lines)</td>
+</tr>
+<tr>
+<td>Th-232</td>
+<td>21.6 ± 1.3 (57 lines, <var>χ²<sub>ν</sub></var> = 4.5)</td>
+<td>21.7 ± 1.3 (30 lines, <var>χ²<sub>ν</sub></var> = 7.3)</td>
+</tr>
+<tr>
+<td>Ac-228</td>
+<td>21.2 ± 1.4 (39 lines, <var>χ²<sub>ν</sub></var> = 3.0)</td>
+<td>21.4 ± 1.4 (20 lines, <var>χ²<sub>ν</sub></var> = 6.9)</td>
+</tr>
+<tr>
+<td>Tl-208</td>
+<td>21.6 ± 1.6</td>
+<td>21.7 ± 1.7</td>
+</tr>
+<tr>
+<td>K-40</td>
+<td>452 ± 25</td>
+<td>454 ± 24</td>
+</tr>
+<tr>
+<td>Bi-212</td>
+<td>20.8 ± 1.5 (8 lines)</td>
+<td>22.8 ± 1.4 (3 lines)</td>
+</tr>
+<tr>
+<td>Cs-137</td>
+<td>1.007 ± 0.062</td>
+<td>1.007 ± 0.061</td>
+</tr>
+<tr>
+<td>Ra-224, Ra-223, Ba-133</td>
+<td>results</td>
+<td><strong>Not determinable</strong> (a dash instead of numbers): no line of these nuclides in the table; tab 7 says "No efficiency is given for Ra-224 240.99 keV in the efficiency table."</td>
+</tr>
+</tbody>
+</table></div>
+<p>What the comparison shows:</p>
+<ul>
+<li>Except Th-234 (one line against three) and Bi-212 (three lines against eight, 10 % higher), the activities of this table agree within 1 %.</li>
+<li>Points only uses only the lines of your table: 20 Ac-228 lines instead of 39. Here the lines it keeps scatter more (<var>χ²<sub>ν</sub></var> = 6.9 against 3.0 for Ac-228), so the enlarged uncertainty is the same in both columns.</li>
+<li>Every nuclide you need must be in the table: Ra-224, Ra-223 and Ba-133 lose their result. Use points only when your table is complete for the nuclides of the sample; otherwise use the fit and read the "TCS NOT corrected" notes.</li>
+</ul>
+<h2 id="13-route-b-genie-cal-and-a-modified-genie-library">13. Route B: Genie .CAL and a modified Genie library</h2>
+<p>The same analysis with the efficiency of a Genie 2000 calibration file:</p>
+<ol>
+<li>
+<p>Tab 2, <strong>Import Efficiencies...</strong>, open <code>SoilA_sample.CAL</code>. Nothing is asked: Genie's units are known.</p>
+<p><img alt="Import of a .CAL" loading="lazy" src="img/tutorial/12_cal_import.png" /></p>
+<p>"12 points from 46.54 to 1836.1 keV, read as: full-energy-peak efficiency per emitted gamma; values written as fractions; standard uncertainties (k = 1) absolute, about 3.1 % of the values; no coincidence summing factors (k_TCS = 1); used as a curve through the points; uncertainties common to all points". The check says "No TCS factors: k_TCS = 1 for every line. Cascade emitters found in the sample are flagged in the results." Press <strong>Use These Efficiencies</strong>.</p>
+</li>
+<li>
+<p>The curve check ranks DUAL best (prediction error 1.71 %), EMPIRICAL as good (2.12 %), Spline worse (4.47 %; marked as the type Genie used for this file), LINEAR poor (101.7 %). Take DUAL. With 12 points, prediction errors are larger than with the 80 rows of route A.</p>
+</li>
+<li>
+<p>Tab 5, <strong>True Coincidence Summing (TCS) Correction</strong>, <strong>From Genie Library...</strong>: <strong>Modified library</strong> = <code>SoilA_sample.NLB</code>.</p>
+<p><img alt="TCS factors from a modified library" loading="lazy" src="img/tutorial/13_cal_tcs_library.png" /></p>
+<p>EFFTRAN and EffSuite correct the summing by changing the emission probabilities in the Genie library; GLysis2 takes <var>k<sub>TCS</sub></var> = P reference / P modified for each line and keeps its own DDEP emission probabilities for the activity. 244 lines get a factor.</p>
+<p>Give the <strong>Original library</strong> (the library before the modification) when you have it. Without it the reference is DDEP, and the window warns in orange: a line whose probability in the Genie library differs from DDEP gets a factor that is partly that difference (compare the two P columns). In this sample the factors of the lines that matter are identical to EffSuite's summing corrections (Ac-228 57.75 keV 1.2555, Bi-214 609.31 keV 1.1271, Tl-208 583.19 keV 1.1599, Tl-208 2614.51 keV 1.2032, Pb-214 351.93 keV 1.0013).</p>
+</li>
+<li>
+<p>Press <strong>Use These Factors</strong>, then continue as in sections 5 to 11.</p>
+</li>
+</ol>
+<p>Results of route B compared with route A (Bq/kg, before unticking any line):</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Nuclide</th>
+<th>A: table, fit</th>
+<th>B: .CAL + library</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>K-40</td>
+<td>452.5 ± 24.6</td>
+<td>445.5 ± 26.4</td>
+</tr>
+<tr>
+<td>Cs-137</td>
+<td>1.007 ± 0.062</td>
+<td>1.003 ± 0.066</td>
+</tr>
+<tr>
+<td>Ra-226</td>
+<td>23.04 ± 1.37</td>
+<td>23.06 ± 1.45</td>
+</tr>
+<tr>
+<td>Bi-214</td>
+<td>22.77 ± 1.46</td>
+<td>22.64 ± 1.55</td>
+</tr>
+<tr>
+<td>Pb-210</td>
+<td>34.33 ± 5.37</td>
+<td>34.18 ± 5.37</td>
+</tr>
+<tr>
+<td>Th-232</td>
+<td>21.57 ± 1.29</td>
+<td>21.55 ± 1.34</td>
+</tr>
+<tr>
+<td>Tl-208</td>
+<td>21.62 ± 1.57</td>
+<td>21.33 ± 1.58</td>
+</tr>
+<tr>
+<td>U-235</td>
+<td>0.795 ± 0.068</td>
+<td>0.800 ± 0.068</td>
+</tr>
+</tbody>
+</table></div>
+<p>For these nuclides the two routes agree within 1.6 %, far inside the uncertainties. Route B's uncertainties are slightly larger: 12 points constrain the curve less than 80.</p>
+<h2 id="14-checklist">14. Checklist</h2>
+<p>Before you accept a result:</p>
+<ol>
+<li>
+<p>Tab 1: sample ID, mass, its uncertainty, reference date and sample type are those of the sample sheet.</p>
+</li>
+<li>
+<p>Tab 2: the efficiency is for this detector, this geometry and this matrix; a calibration stored in the spectrum file is used only if you chose it.</p>
+</li>
+<li>
+<p>Import window: every "(assumed)" part is right; the TCS convention is checked on a cascade line.</p>
+</li>
+<li>
+<p>Tab 3: the energy drift is a few tenths of a keV at most; doubtful peaks were looked at.</p>
+</li>
+<li>
+<p>Tab 4: every ticked nuclide you did not expect has a reason you accept.</p>
+</li>
+<li>
+<p>Tab 6: every "Discrepant" row was opened on tab 7; lines were unticked only for a physical reason.</p>
+</li>
+<li>
+<p>Tab 7: the notes (sealing date, equilibrium, TCS not corrected) were read.</p>
+</li>
+<li>
+<p>Tl-208 and Th-227: the branching correction (comment "corr. BR") is what your laboratory reports.</p>
+</li>
+<li>Export Results, then keep the five files together: the manifest proves which inputs gave the numbers.</li>
+</ol>
+</main>
+<footer class="wrap"><p>Copyright © 2026 G. Lutter</p></footer>
+</body>
+</html>

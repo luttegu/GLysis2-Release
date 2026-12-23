@@ -86,6 +86,18 @@
 <td>Route A: 80 gamma lines of the nuclides of this sample, 46.54 to 2614.51 keV, columns <code>Nuclide, Energy_keV, Efficiency, u_Efficiency, k_TCS</code></td>
 </tr>
 <tr>
+<td><code>SoilA_tcs_factors.xlsx</code> (same content: <code>.csv</code>)</td>
+<td>225 coincidence summing correction factors for 50 nuclides computed with EFFTRAN, columns <code>Nuclide, Energy_keV, k_TCS</code>, for tab 5 (<strong>Import TCS Factors...</strong>)</td>
+</tr>
+<tr>
+<td><code>SoilA.gl2smp</code></td>
+<td>Sample information for tab 1 (<strong>Load Sample Information...</strong>): sample ID, mass and uncertainty, reference date, output unit and sample type</td>
+</tr>
+<tr>
+<td><code>SoilA_analysis.gl2</code></td>
+<td>Completed route A analysis (after section 9) using the 225 TCS factors from <code>SoilA_tcs_factors.xlsx</code> (<code>Ba-133</code>: <code>0.330 ± 0.102 Bq/kg</code>): open with <strong>File &gt; Open Analysis Session...</strong> or in the GLysis2 Viewer to inspect the finished results; named so that opening <code>SoilA_sample.CNF</code> still runs the peak search</td>
+</tr>
+<tr>
 <td><code>SoilA_sample.CAL</code></td>
 <td>Route B: 12 efficiency calibration points of this geometry (Genie 2000)</td>
 </tr>
@@ -95,7 +107,7 @@
 </tr>
 </tbody>
 </table></div>
-<p><strong>Download:</strong> <a href="files/GLysis2_SoilA_example.zip">GLysis2_SoilA_example.zip</a> holds the two spectra and the efficiency table of route A; the <code>.CAL</code> and <code>.NLB</code> files of route B are not in it. The sample title, the detector name and the file names were replaced and other data of the laboratory removed; counts and calibrations are as measured. The efficiency table of route A was made from the laboratory's calibration of this sample: efficiencies of the fitted DUAL curve at each line energy with their standard uncertainty (k = 1), and the TCS factors EffSuite computed for this geometry. Lines below 46.5 keV (outside the calibrated range) were left out.</p>
+<p><strong>Download:</strong> <a href="files/GLysis2_SoilA_example.zip">GLysis2_SoilA_example.zip</a> holds the two spectra, the efficiency table of route A, the 50-nuclide EFFTRAN TCS table (<code>SoilA_tcs_factors.xlsx</code> / <code>.csv</code>), the sample information file (<code>SoilA.gl2smp</code>) and the completed analysis (<code>SoilA_analysis.gl2</code>); the <code>.CAL</code> and <code>.NLB</code> files of route B are not in it. The sample title, the detector name and the file names were replaced and other data of the laboratory removed; counts and calibrations are as measured. The efficiency table of route A was made from the laboratory's calibration of this sample: efficiencies of the fitted DUAL curve at each line energy with their standard uncertainty (k = 1), and the TCS factors EffSuite computed for this geometry. Lines below 46.5 keV (outside the calibrated range) were left out.</p>
 <p>Sample data, as written on the sample sheet: sample ID SoilA, mass 475.36 g, standard uncertainty 0.01 g, reference date 01/01/2022 00:00.</p>
 <h2 id="2-before-you-start">2. Before you start</h2>
 <p><strong>Plugins &gt; Laboratory Plugins...</strong> must show no plugin ticked. Without a plugin the window has ten tabs: <strong>1. Sample</strong>, <strong>2. Measurement</strong>, <strong>3. Peak Review</strong>, <strong>4. Pre-Identification</strong>, <strong>5. Efficiency</strong>, <strong>6. Summary</strong>, <strong>7. Nuclide Analysis</strong>, <strong>8. Detailed Uncertainty</strong>, <strong>9. Laboratory Report</strong>, <strong>10. Audit Trail</strong>. Work from left to right; tabs 1 to 5 each end with a button that leads to the next step.</p>
@@ -150,7 +162,7 @@
 </tbody>
 </table></div>
 <p>The line under the fields then reads <code>Sample Mass: 475.360 ± 0.010 g (u_rel = 0.00%) | Unit: Bq/kg | Decay Δt: 27995.9 h | Status: Ready</code>. 27 995.9 h (1166.5 d) is the time from the reference date to the start of the measurement; every activity is decay-corrected over it.</p>
-<p><strong>Save Sample Information...</strong> keeps these fields in a small file, proposed as <code>SoilA.gl2smp</code>. <strong>Load Sample Information...</strong> fills the tab from it again, for example for a second measurement of the same sample: load the new spectrum first, then the file. The operator is not in the file. This tutorial does not need it.</p>
+<p>The example files include <code>SoilA.gl2smp</code>, which holds these fields (except the operator). After loading <code>SoilA_sample.CNF</code>, you can press <strong>Load Sample Information...</strong> and open <code>SoilA.gl2smp</code> instead of typing them by hand. <strong>Save Sample Information...</strong> writes the current fields to such a file, for example for a second measurement of the same sample.</p>
 <p><strong>Sealing Date</strong> is left empty here. GLysis2 will remind you of it in the Ra-226 result (section 9).</p>
 <h2 id="4-tab-2-spectra-and-efficiency">4. Tab 2: spectra and efficiency</h2>
 <p><img alt="Tab 2 after loading the sample" loading="lazy" src="img/tutorial/02_measurement.png" /></p>
@@ -180,7 +192,7 @@
 <p>The <strong>3. Check</strong> list holds four warnings, none of them an error:</p>
 <ul>
 <li>"Rows 37 and 4: points only 0.49 keV apart." and two more pairs (0.59 and 0.30 keV). Here these are lines of different nuclides that lie close together (rows 37 and 4: U-235 185.72 and Ra-226 186.21 keV) with nearly the same efficiency. Check that such a pair is not one line written twice.</li>
-<li>"Points of cascade emitters (Ac-228, Bi-214, Pb-214, Tl-208) are fitted with a curve. A curve needs efficiencies WITHOUT coincidence summing ...". Correct here: the efficiencies of the table are without summing, the summing is in the <var>k<sub>TCS</sub></var> column. If your values included the summing, you would choose "already included" (each value is then used for its own line only).</li>
+<li>"Points of nuclides subject to true coincidence summing (Ac-228, Bi-214, Pb-214, Tl-208) are fitted with a curve. A curve needs efficiencies WITHOUT coincidence summing ...". Correct here: the efficiencies of the table are without summing, the summing is in the <var>k<sub>TCS</sub></var> column. If your values included the summing, you would choose "already included" (each value is then used for its own line only).</li>
 </ul>
 <p>This table gives no uncertainty for <var>k<sub>TCS</sub></var> (the preview shows 0). GLysis2 then uses 20 % of the correction, <var>u(k<sub>TCS</sub>) = 0.2 × |k<sub>TCS</sub> − 1|</var>, and tab 5 says so ("not given (20 % of |k - 1| used)"). For Bi-214 609.31 keV that is 0.0254. Give a column <code>u_k_TCS</code> if you know better values.</p>
 <p>Press <strong>Use These Efficiencies</strong>.</p>
@@ -245,7 +257,7 @@
 <ul>
 <li><strong>In use</strong> repeats what was imported and the activity formula.</li>
 <li><strong>Use Points Only / Use Fit Function</strong> (also on tab 2): <strong>Use Fit Function</strong> is selected, the DUAL curve gives an efficiency at every energy. Section 12 shows what changes with <strong>Use Points Only</strong>.</li>
-<li><strong>True Coincidence Summing (TCS) Correction</strong>: "80 TCS factors in use from the efficiency table: the activity of these lines is multiplied by k_TCS (below). Any other line: k_TCS = 1." The table under it shows each factor and its uncertainty ("not given (20 % of |k - 1| used)").</li>
+<li><strong>True Coincidence Summing (TCS) Correction</strong>: "80 TCS factors in use from the efficiency table: the activity of these lines is multiplied by k_TCS (below). Any other line: k_TCS = 1." The table under it shows each factor and its uncertainty ("not given (20 % of |k - 1| used)"). The example files also include <code>SoilA_tcs_factors.xlsx</code> (<code>.csv</code>), holding 225 EFFTRAN coincidence summing correction factors for 50 nuclides (including <code>Ba-133</code>, <code>Ra-224</code> and artificial nuclides such as <code>Co-60</code>, <code>Cs-134</code> and <code>Eu-152</code>). Importing it with <strong>Import TCS Factors...</strong> corrects <code>Ba-133</code> from <code>0.268 ± 0.081</code> to <code>0.330 ± 0.102 Bq/kg</code>; the same file works with <code>SoilA_sample.CAL</code> or the calibration stored in <code>SoilA_sample.CNF</code>.</li>
 <li><strong>Efficiency Systematic Uncertainties (Energy Bands)</strong>: preset <code>generic</code>. These bands are added to the uncertainty of every efficiency, as a component common to all lines. At 661.66 keV the efficiency 0.014744 gets 5.3 % in total: 5.0 % from the band and 1.8 % from the curve covariance.</li>
 <li><strong>Efficiencies Used by the Analysis</strong> (right) lists, per line, the efficiency, its total uncertainty and <var>k<sub>TCS</sub></var>; the plot shows the curve, its ±1 σ band and the points.</li>
 </ul>
@@ -645,7 +657,7 @@
 <li>
 <p>Tab 2, <strong>Import Efficiencies...</strong>, open <code>SoilA_sample.CAL</code>. Nothing is asked: Genie's units are known.</p>
 <p><img alt="Import of a .CAL" loading="lazy" src="img/tutorial/12_cal_import.png" /></p>
-<p>"12 points from 46.54 to 1836.1 keV, read as: full-energy-peak efficiency per emitted gamma; values written as fractions; standard uncertainties (k = 1) absolute, about 3.1 % of the values; no coincidence summing factors (k_TCS = 1); used as a curve through the points; uncertainties common to all points". The check says "No TCS factors: k_TCS = 1 for every line. Cascade emitters found in the sample are flagged in the results." Press <strong>Use These Efficiencies</strong>.</p>
+<p>"12 points from 46.54 to 1836.1 keV, read as: full-energy-peak efficiency per emitted gamma; values written as fractions; standard uncertainties (k = 1) absolute, about 3.1 % of the values; no coincidence summing factors (k_TCS = 1); used as a curve through the points; uncertainties common to all points". The check says "No TCS factors: k_TCS = 1 for every line. Nuclides subject to true coincidence summing found in the sample are flagged in the results." Press <strong>Use These Efficiencies</strong>.</p>
 </li>
 <li>
 <p>The curve check ranks DUAL best (prediction error 1.71 %), EMPIRICAL as good (2.12 %), Spline worse (4.47 %; marked as the type Genie used for this file), LINEAR poor (101.7 %). Take DUAL. With 12 points, prediction errors are larger than with the 80 rows of route A.</p>

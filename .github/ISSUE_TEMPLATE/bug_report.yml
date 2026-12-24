@@ -1,0 +1,40 @@
+name: Program bug or crash
+description: Report an unexpected error, freeze, or file-reading problem in GLysis2.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > **Public repository:** Do not post confidential sample data, personal information, or laboratory-internal issues publicly.
+  - type: input
+    id: version
+    attributes:
+      label: GLysis2 version and OS
+      placeholder: e.g. GLysis2 2026.12.23.3 on Windows 11
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe what you did, what happened, and what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Load spectrum ...
+        2. Click ...
+        3. Error appears
+  - type: textarea
+    id: error_log
+    attributes:
+      label: Error message or GLysis2_errors.log excerpt (optional)
+      description: Remove any local usernames or internal paths before pasting.
+      render: text
+  - type: markdown
+    attributes:
+      value: |
+        If helpful, drag and drop a screenshot or a non-confidential `.gl2` file into the description box above.

@@ -1,0 +1,41 @@
+name: Calculation or physics mistake
+description: Report a wrong peak fit, nuclide identification, activity, ISO 11929 limit, or nuclear data value.
+labels: ["calculation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > **Public repository:** Do not post confidential sample data, personal information, or laboratory-internal issues publicly.
+  - type: input
+    id: version
+    attributes:
+      label: GLysis2 version
+      placeholder: e.g. GLysis2 2026.12.23.3
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area of the mistake
+      options:
+        - Peak search or peak fit
+        - Nuclide identification
+        - Efficiency or coincidence summing (TCS)
+        - Activity, decay or equilibrium correction
+        - Uncertainty budget or ISO 11929 limits (y*, y#)
+        - Nuclear data (DDEP / ENSDF)
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: observed_expected
+    attributes:
+      label: Reported value vs. expected value
+      description: Name the nuclide(s), gamma line(s), the value GLysis2 reported, and the expected value or reference.
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Additional details (optional)
+      description: Sample geometry, efficiency source, or settings changed from defaults. You may also drag and drop a non-confidential `.gl2` file here.

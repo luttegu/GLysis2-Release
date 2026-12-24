@@ -1,0 +1,15 @@
+name: Documentation or suggestion
+description: Report a mistake in the manual or interface, or suggest an improvement.
+labels: ["documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > **Public repository:** Do not post confidential sample data, personal information, or laboratory-internal issues publicly.
+  - type: textarea
+    id: description
+    attributes:
+      label: Mistake or suggestion
+      description: Name the document section, menu or tab, and describe the correction or improvement.
+    validations:
+      required: true

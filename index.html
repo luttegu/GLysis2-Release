@@ -100,8 +100,10 @@
     <div><dt>Nuclear data</dt><dd>The evaluated decay data of LNHB / DDEP, downloaded from www.lnhb.fr at the first start, and
       IAEA / ENSDF data for the nuclides the DDEP has not evaluated. You can add
       nuclides and import ENSDF data.</dd></div>
-    <div><dt>Records</dt><dd>An audit trail chained by SHA-256 hashes, and one <code>.gl2</code> file with the whole
-      analysis and its spectra, which opens on another computer.</dd></div>
+    <div><dt>Records</dt><dd>An optional audit trail chained by SHA-256 hashes (active by default), closed exports signed
+      by default with a dedicated laboratory Ed25519 key (<code>&lt;name&gt;_signature.json</code>, verifiable against
+      your trusted public key), and one self-contained <code>.gl2</code> file with the whole analysis and its spectra,
+      which opens on another computer.</dd></div>
     <div><dt>What you bring</dt><dd>An energy-calibrated spectrum and an efficiency for your detector and sample
       geometry. GLysis2 does not calculate activities from a generic efficiency.</dd></div>
   </dl>
@@ -113,7 +115,7 @@
     <!--documents--><li><a href="files/GLysis2_Quick_Start.pdf"><strong>Quick Start</strong><span>Your first analysis, from the installation to the exported results</span><span>PDF, 4 pages</span></a></li>
     <li><a href="tutorial.html"><strong>Tutorial</strong><span>The soil sample of this page, tab by tab, with screenshots and results</span><span>Web page</span></a></li>
     <li><a href="files/GLysis2_SoilA_example.zip"><strong>Example files</strong><span>The spectra, sample data, efficiency table and completed analysis of the tutorial</span><span>ZIP, 1.6 MB</span></a></li>
-    <li><a href="files/GLysis2_Manual.pdf"><strong>Technical Manual</strong><span>Every tab, the methods with their formulas, and the uncertainty budget</span><span>PDF, 146 pages</span></a></li><!--/documents-->
+    <li><a href="files/GLysis2_Manual.pdf"><strong>Technical Manual</strong><span>Every tab, the methods with their formulas, and the uncertainty budget</span><span>PDF, 147 pages</span></a></li><!--/documents-->
   </ul>
 </section>
 
@@ -125,6 +127,7 @@
         <li>64-bit Windows</li>
         <li>No administrator rights needed</li>
         <li>Internet access at the first start, to download the DDEP decay data</li>
+        <li>Automatic update checks from GitHub Releases with required SHA-256 verification</li>
         <li>Installer in English, French or German; the program is in English</li>
         <li>Windows may warn that it does not know the installer. Compare its SHA-256 with the one shown here before you
           run it</li>
@@ -146,9 +149,9 @@
         (public repository: do not post confidential sample data or laboratory-internal issues publicly).</p>
     </div>
     <div class="release">
-      <!--release--><h3>GLysis2 2026.12.24.1</h3>
-      <dl><dt>File</dt><dd>GLysis2_General_2026.12.24.1_Setup.exe</dd><dt>Size</dt><dd>89 MB</dd><dt>SHA-256</dt><dd>7480161301a78e4dc0286a58a57918dca542a91f88e9e5c60e73e50e9acac4ac</dd></dl>
-      <a class="button main" href="https://github.com/luttegu/GLysis2-Release/releases/download/v2026.12.24.1/GLysis2_General_2026.12.24.1_Setup.exe">Download the installer</a><!--/release-->
+      <!--release--><h3>GLysis2 2026.12.29</h3>
+      <dl><dt>File</dt><dd>GLysis2_General_2026.12.29_Setup.exe</dd><dt>Size</dt><dd>89 MB</dd><dt>SHA-256</dt><dd>fa8e3e319e2c11e00761583d5895ec4a18bf2c068378b83471d271407539c437</dd></dl>
+      <a class="button main" href="https://github.com/luttegu/GLysis2-Release/releases/download/v2026.12.29/GLysis2_General_2026.12.29_Setup.exe">Download the installer</a><!--/release-->
     </div>
   </div>
 </section>
